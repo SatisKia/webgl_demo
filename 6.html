@@ -174,7 +174,7 @@ function init3D(gl, glu) {
       vec3 emission = uEmissionColor * uEmissionIntensity;
 
       highp vec4 color = texture2D(uSampler, vec2(vTextureCoord.s, vTextureCoord.t));
-      gl_FragColor = vec4(color.rgb * (diffuse + ambient + specular) + emission, color.a);
+      gl_FragColor = vec4(color.rgb * (diffuse + ambient) + specular + emission, color.a);
     }
   `;
 
@@ -249,7 +249,7 @@ function init3D(gl, glu) {
 
     void main(void) {
       highp vec4 color = texture2D(uSampler, vec2(vTextureCoord.s, vTextureCoord.t));
-      gl_FragColor = vec4(color.rgb * (vDiffuse + vAmbient + vSpecular) + vEmission, color.a);
+      gl_FragColor = vec4(color.rgb * (vDiffuse + vAmbient) + vSpecular + vEmission, color.a);
     }
   `;
 

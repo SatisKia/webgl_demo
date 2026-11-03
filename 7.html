@@ -138,7 +138,7 @@ function init3D(gl, glu) {
       highp float powCosAngle = pow(clamp(dot(normal, halfVector), 0.0, 1.0), uShininess); // 内積によって得られた結果をべき乗によって収束させる
       highp vec3 specular = (uSpecularLightColor * uSpecular) * powCosAngle;
 
-      gl_FragColor = vec4(vColor.rgb * (diffuse + ambient + specular), vColor.a);
+      gl_FragColor = vec4(vColor.rgb * (diffuse + ambient) + specular, vColor.a);
     }
   `;
 
@@ -202,7 +202,7 @@ function init3D(gl, glu) {
       highp float powCosAngle = pow(clamp(dot(normal, halfVector), 0.0, 1.0), uShininess); // 内積によって得られた結果をべき乗によって収束させる
       highp vec3 specular = (uSpecularLightColor * uSpecular) * powCosAngle;
 
-      gl_FragColor = vec4(vColor.rgb * (diffuse + ambient + specular), vColor.a);
+      gl_FragColor = vec4(vColor.rgb * (diffuse + ambient) + specular, vColor.a);
     }
   `;
 
@@ -267,7 +267,7 @@ function init3D(gl, glu) {
     varying highp vec3 vSpecular;
 
     void main(void) {
-      gl_FragColor = vec4(vColor.rgb * (vDiffuse + vAmbient + vSpecular), vColor.a);
+      gl_FragColor = vec4(vColor.rgb * (vDiffuse + vAmbient) + vSpecular, vColor.a);
     }
   `;
 
