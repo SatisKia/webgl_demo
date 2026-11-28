@@ -137,7 +137,7 @@ function init3D(gl, _glu) {
     //precision mediump int;
     precision mediump float;
 
-    uniform mat4 uInvMatrix;
+    uniform mat4 uViewMatrix;
 
     uniform vec3 uPointLightColor;
     uniform vec3 uPointLightPosition;
@@ -165,18 +165,20 @@ function init3D(gl, _glu) {
 
       // 光ベクトルの計算
       highp vec3 lightVector = uPointLightPosition - vPosition;
-      highp vec3 invLight = normalize(uInvMatrix * vec4(lightVector, 0.0)).xyz;
+      highp vec3 lightDir = normalize(lightVector);
 
       // 距離減衰
       highp float distance = length(lightVector);
       highp float attenuation = clamp((1.0 - distance / uPointLightReach) / (uPointLightAttenuation0 + uPointLightAttenuation1 * distance + uPointLightAttenuation2 * distance * distance), 0.0, 1.0);
 
-      highp float cosAngle = clamp(dot(normal, invLight), 0.0, 1.0); // ベクトルの内積
+      highp float cosAngle = clamp(dot(normal, lightDir), 0.0, 1.0); // ベクトルの内積
       highp vec3 diffuse = (uPointLightColor * uDiffuse * attenuation) * cosAngle;
 
       lowp vec3 ambient = uAmbientLightColor * uAmbient;
 
-      highp vec3 halfVector = normalize(invLight + uEyeDirection);
+      // 視線はワールド空間なのでビュー行列で揃える
+      highp vec3 eyeDirection = normalize((uViewMatrix * vec4(uEyeDirection, 0.0)).xyz);
+      highp vec3 halfVector = normalize(lightDir + eyeDirection);
       highp float powCosAngle = pow(clamp(dot(normal, halfVector), 0.0, 1.0), uShininess); // 内積によって得られた結果をべき乗によって収束させる
       highp vec3 specular = (uSpecularLightColor * uSpecular) * powCosAngle;
 
@@ -194,7 +196,7 @@ function init3D(gl, _glu) {
   var uProjectionMatrix = shader.uniform("uProjectionMatrix");
   uModelViewMatrix = shader.uniform("uModelViewMatrix");
   uNormalMatrix = shader.uniform("uNormalMatrix");
-  var uInvMatrix = shader.uniform("uInvMatrix"); // ビュー座標変換行列の逆行列
+  var uViewMatrix = shader.uniform("uViewMatrix"); // ビュー座標変換行列
 
   var uPointLightColor = shader.uniform("uPointLightColor"); // 点光源の色
   uPointLightPosition = shader.uniform("uPointLightPosition"); // 点光源の位置
@@ -228,11 +230,7 @@ function init3D(gl, _glu) {
   //gl.uniformMatrix4fv(uNormalMatrix, false, glu.glMatrix());
   //glu.pop();
 
-  glu.push();
-  glu.set(glu.utMatrix(viewMatrix));
-  glu.invert(); // 逆行列
-  gl.uniformMatrix4fv(uInvMatrix, false, glu.glMatrix());
-  glu.pop();
+  gl.uniformMatrix4fv(uViewMatrix, false, viewMatrix);
 
   gl.uniform3fv(uPointLightColor, [5.0, 5.0, 5.0]);
   gl.uniform3fv(uPointLightPosition, [pointLightPosX, pointLightPosY, pointLightPosZ]);

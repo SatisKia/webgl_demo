@@ -236,7 +236,7 @@ function init3D(_gl, glu) {
     //precision mediump int;
     precision mediump float;
 
-    uniform mat4 uInvMatrix;
+    uniform mat4 uViewMatrix;
 
     uniform vec3 uDirectionalLightColor;
     uniform vec3 uDirectionalLightPosition;
@@ -255,16 +255,19 @@ function init3D(_gl, glu) {
     varying highp vec3 vNormal;
 
     void main(void) {
+      // 法線はビュー空間
       highp vec3 normal = normalize(vNormal);
 
-      highp vec3 directionalLightPosition = normalize(uDirectionalLightPosition);
+      // 光源はワールド空間なのでビュー行列で揃える
+      highp vec3 directionalLightPosition = normalize((uViewMatrix * vec4(uDirectionalLightPosition, 0.0)).xyz);
       highp float cosAngle = clamp(dot(normal, directionalLightPosition), 0.0, 1.0); // ベクトルの内積
       highp vec3 diffuse = (uDirectionalLightColor * uDiffuse) * cosAngle;
 
       lowp vec3 ambient = uAmbientLightColor * uAmbient;
 
-      highp vec3 invLight = normalize(uInvMatrix * vec4(uDirectionalLightPosition, 0.0)).xyz;
-      highp vec3 halfVector = normalize(invLight + uEyeDirection);
+      // 視線はワールド空間なのでビュー行列で揃える
+      highp vec3 eyeDirection = normalize((uViewMatrix * vec4(uEyeDirection, 0.0)).xyz);
+      highp vec3 halfVector = normalize(directionalLightPosition + eyeDirection);
       highp float powCosAngle = pow(clamp(dot(normal, halfVector), 0.0, 1.0), uShininess); // 内積によって得られた結果をべき乗によって収束させる
       highp vec3 specular = (uSpecularLightColor * uSpecular) * powCosAngle;
 
@@ -282,7 +285,7 @@ function init3D(_gl, glu) {
   var uProjectionMatrix = shader.uniform("uProjectionMatrix");
   var uModelViewMatrix = shader.uniform("uModelViewMatrix");
   var uNormalMatrix = shader.uniform("uNormalMatrix");
-  var uInvMatrix = shader.uniform("uInvMatrix"); // ビュー座標変換行列の逆行列
+  var uViewMatrix = shader.uniform("uViewMatrix"); // ビュー座標変換行列
 
   var uDirectionalLightColor = shader.uniform("uDirectionalLightColor");
   uDirectionalLightPosition = shader.uniform("uDirectionalLightPosition");
@@ -310,11 +313,7 @@ function init3D(_gl, glu) {
   gl.uniformMatrix4fv(uNormalMatrix, false, glu.glMatrix());
   glu.pop();
 
-  glu.push();
-  glu.set(glu.utMatrix(viewMatrix));
-  glu.invert(); // 逆行列
-  gl.uniformMatrix4fv(uInvMatrix, false, glu.glMatrix());
-  glu.pop();
+  gl.uniformMatrix4fv(uViewMatrix, false, viewMatrix);
 
   //gl.uniform3fv(uDirectionalLightColor, [0.5, 0.5, 0.5]);
   gl.uniform3fv(uDirectionalLightColor, [1.0, 1.0, 1.0]);
