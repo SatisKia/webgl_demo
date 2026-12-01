@@ -11,7 +11,9 @@ copy model_ground.js       build\tmp
 copy model_mesh.js         build\tmp
 copy texture_witch.js      build\tmp
 copy texture_mesh.js       build\tmp
+copy electron\api.js       build\tmp
 copy electron\index.js     build\tmp
+copy electron\preload.js   build\tmp
 copy electron\package.json build\tmp
 
 set NODE_TLS_REJECT_UNAUTHORIZED=0
